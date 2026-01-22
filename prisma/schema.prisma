@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  role             String   // 'trader' | 'admin'
+  status           String   // 'active' | 'suspended'
+  depositedBalance Float    @default(0)
+  lockedBalance    Float    @default(0)
+  walletAddress    String?
+  createdAt        DateTime @default(now())
+  withdrawals      WithdrawalRequest[]
+}
+
+model WithdrawalRequest {
+  id            String   @id @default(uuid())
+  userId        String
+  userEmail     String
+  amount        Float
+  walletAddress String
+  status        String   // 'pending' | 'approved' | 'rejected'
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id])
+}
+
+model SystemConfig {
+  id             String @id @default("config")
+  supportContact String
+  minWithdrawal  Float
+  maxWithdrawal  Float
+}
